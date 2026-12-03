@@ -12,7 +12,7 @@ def get(name):
     angles_em = []
     angles_mu = [] 
 
-    with open(name, "r") as file:
+    with open("comp_corsika/" + name, "r") as file:
         lines = file.readlines()
         for line in lines:
             ln = line.split()
@@ -76,7 +76,7 @@ for i in mu_E:
 
 
 el_g4 = []
-with open("../build/1km_" + phys + "_electron_data_.txt", "r") as file:
+with open("comp_corsika/1km_" + phys + "_electron_data_.txt", "r") as file:
     lines = file.readlines()
     for line in lines:
 
@@ -88,7 +88,7 @@ el_g4 = np.array(el_g4)
 
 
 mu_g4 = []
-with open("../build/1km_" + phys + "_muon_data.txt", "r") as file:
+with open("comp_corsika/1km_" + phys + "_muon_data.txt", "r") as file:
     lines = file.readlines()
     for line in lines:
 
@@ -158,7 +158,7 @@ print(len(el_E) / len(mu_E))
 
 
 theta_el_g4 = []
-with open("../build/1km_" + phys + "_electron_data_.txt", "r") as file:
+with open("comp_corsika/1km_" + phys + "_electron_data_.txt", "r") as file:
     lines = file.readlines()
     for line in lines:
 
@@ -178,7 +178,7 @@ theta_el_g4 = np.array(theta_el_g4)
 
 
 theta_mu_g4 = []
-with open("../build/1km_" + phys + "_muon_data.txt", "r") as file:
+with open("comp_corsika/1km_" + phys + "_muon_data.txt", "r") as file:
     lines = file.readlines()
     for line in lines:
 
