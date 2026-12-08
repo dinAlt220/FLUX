@@ -19,7 +19,7 @@ plt.show()
 def func(E, theta):
     x1 = theta
     x0 = E
-    return  (np.exp((-x1 + np.sin(-2.5686936/x0))*(x1 + 0.78453153)/np.cos(np.sin(x1)))*np.sin(np.exp((-x0 - 0.4292523)*43.415928)))**0.78453153
+    return (np.exp((-x1 - 0.5120859)*(x1 - (-1)*0.022204127/(x0 + 0.47467017))/(np.cos(x1) + 0.8460705))*np.sin(0.043217584/(x0 + 0.46961617)))**1.4436638
 
 
 
@@ -118,60 +118,60 @@ X_input = np.column_stack([X_flat_n, Y_flat_n])
 
 
 
-model = PySRRegressor(
-    populations=16,
-    # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
-    population_size=27,
-    # ^ Slightly larger populations, for greater diversity.
-    ncycles_per_iteration=5000,
-    # ^ Generations between migrations.
+# model = PySRRegressor(
+#     populations=16,
+#     # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
+#     population_size=27,
+#     # ^ Slightly larger populations, for greater diversity.
+#     ncycles_per_iteration=5000,
+#     # ^ Generations between migrations.
 
-    niterations=10000000, 
-    binary_operators=["+", "^", "*", "-", "/"],
-    unary_operators=["cos", "sin", "exp"],
-    maxsize=30,            
-    maxdepth=10,           
-    weight_optimize=0.001,
-    nested_constraints={
-    "sin": {"sin": 0},
-    "cos": {"cos": 0},
-    "exp": {"exp": 0},
-    },
-    parsimony=8e-7,
-    constraints={"^": (-1, 3)},
-    # complexity_of_variables=2,
-    #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
-    progress=True,
-)
+#     niterations=10000000, 
+#     binary_operators=["+", "^", "*", "-", "/"],
+#     unary_operators=["cos", "sin", "exp"],
+#     maxsize=30,            
+#     maxdepth=10,           
+#     weight_optimize=0.001,
+#     nested_constraints={
+#     "sin": {"sin": 0},
+#     "cos": {"cos": 0},
+#     "exp": {"exp": 0},
+#     },
+#     parsimony=8e-7,
+#     constraints={"^": (-1, 3)},
+#     # complexity_of_variables=2,
+#     #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
+#     progress=True,
+# )
 
-model.fit(X_input, Z_flat)
+# model.fit(X_input, Z_flat)
 
-print(model.sympy())
-
-
-
-# # x_coords = np.arange(0.01,10,0.01)
-
-# map1 = np.zeros((x_coords.shape[0], y_coords.shape[0]))
-
-# for i in range(x_coords.shape[0]):
-#     for j in range(y_coords.shape[0]):
-#         map1[i][j] = func((x_coords[i] -  X_flat.mean()) /  X_flat.std(), (y_coords[j] - Y_flat.mean()) / Y_flat.std())
-
-# map1 = map1.T
-
-# plt.imshow(map1)
-# plt.show()
-
-# plt.plot(np.sum(map1,1))
-# plt.show()
+# print(model.sympy())
 
 
-# plt.imshow(np.abs(map1 - mu_map))
-# plt.show()
 
-# print(np.sum(np.abs(map1 - mu_map)))
-# print(np.max(np.abs(map1 - mu_map)))
+# x_coords = np.arange(0.01,10,0.01)
+
+map1 = np.zeros((x_coords.shape[0], y_coords.shape[0]))
+
+for i in range(x_coords.shape[0]):
+    for j in range(y_coords.shape[0]):
+        map1[i][j] = func((x_coords[i] -  X_flat.mean()) /  X_flat.std(), (y_coords[j] - Y_flat.mean()) / Y_flat.std())
+
+map1 = map1.T
+
+plt.imshow(map1)
+plt.show()
+
+plt.plot(np.sum(map1,1))
+plt.show()
+
+
+plt.imshow(np.abs(map1 - mu_map))
+plt.show()
+
+print(np.sum(np.abs(map1 - mu_map)))
+print(np.max(np.abs(map1 - mu_map)))
 
 
 
