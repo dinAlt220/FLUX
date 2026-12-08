@@ -4,22 +4,22 @@ import matplotlib.pyplot as plt
 import sympy
 import time
 
-mu_map = np.loadtxt("mu_15849_25119.txt")
+mu_map = np.loadtxt("DATA.txt")
 mu_map = mu_map / np.max(mu_map)
 
 plt.imshow(mu_map)
 plt.show()
 
 
-plt.plot(np.sum(mu_map,0))
-plt.yscale("log")
+plt.plot(np.sum(mu_map,1))
+# plt.yscale("log")
 plt.show()
 
 
 def func(E, theta):
     x1 = theta
     x0 = E
-    return np.sin(0.0035110617/(x0 + np.exp(x0) - 1*0.22192897))/(np.exp((x1 + 2.2407482)**x1) - 1*1.1661277)
+    return  (np.exp((-x1 + np.sin(-2.5686936/x0))*(x1 + 0.78453153)/np.cos(np.sin(x1)))*np.sin(np.exp((-x0 - 0.4292523)*43.415928)))**0.78453153
 
 
 
@@ -60,7 +60,9 @@ E = E2 + 0.5 * E3
 # time.sleep(100)
 
 
-mu_map = mu_map / norm
+# print(norm)
+# mu_map = mu_map / norm #!!!!!!No!!!!
+
 mu_map = mu_map / np.max(mu_map)
 
 
@@ -85,14 +87,16 @@ plt.show()
 
 
 print(E)
-E = E[27:180]
-mu_map = mu_map[:,27:180]
+E = E[27:165]
+mu_map = mu_map[:,27:165]
 
 print(E)
 
 plt.imshow(mu_map)
 plt.show()
 
+plt.plot(np.sum(mu_map,1))
+plt.show()
 
 
 
@@ -114,59 +118,95 @@ X_input = np.column_stack([X_flat_n, Y_flat_n])
 
 
 
-# model = PySRRegressor(
-#     populations=16,
-#     # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
-#     population_size=27,
-#     # ^ Slightly larger populations, for greater diversity.
-#     ncycles_per_iteration=5000,
-#     # ^ Generations between migrations.
+model = PySRRegressor(
+    populations=16,
+    # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
+    population_size=27,
+    # ^ Slightly larger populations, for greater diversity.
+    ncycles_per_iteration=5000,
+    # ^ Generations between migrations.
 
-#     niterations=10000000, 
-#     binary_operators=["+", "^", "*", "-", "/"],
-#     unary_operators=["cos", "sin", "exp"],
-#     maxsize=30,            
-#     maxdepth=10,           
-#     weight_optimize=0.001,
-#     nested_constraints={
-#     "sin": {"sin": 0},
-#     "cos": {"cos": 0},
-#     "exp": {"exp": 0},
-#     },
-#     parsimony=8e-7,
-#     constraints={"^": (-1, 3)},
-#     # complexity_of_variables=2,
-#     #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
-#     progress=True,
-# )
+    niterations=10000000, 
+    binary_operators=["+", "^", "*", "-", "/"],
+    unary_operators=["cos", "sin", "exp"],
+    maxsize=30,            
+    maxdepth=10,           
+    weight_optimize=0.001,
+    nested_constraints={
+    "sin": {"sin": 0},
+    "cos": {"cos": 0},
+    "exp": {"exp": 0},
+    },
+    parsimony=8e-7,
+    constraints={"^": (-1, 3)},
+    # complexity_of_variables=2,
+    #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
+    progress=True,
+)
 
-# model.fit(X_input, Z_flat)
+model.fit(X_input, Z_flat)
 
-# print(model.sympy())
-
-
+print(model.sympy())
 
 
 
+# # x_coords = np.arange(0.01,10,0.01)
 
-# x_coords = np.arange(0.01,10,0.01)
+# map1 = np.zeros((x_coords.shape[0], y_coords.shape[0]))
 
-map1 = np.zeros((x_coords.shape[0], y_coords.shape[0]))
+# for i in range(x_coords.shape[0]):
+#     for j in range(y_coords.shape[0]):
+#         map1[i][j] = func((x_coords[i] -  X_flat.mean()) /  X_flat.std(), (y_coords[j] - Y_flat.mean()) / Y_flat.std())
 
-for i in range(x_coords.shape[0]):
-    for j in range(y_coords.shape[0]):
-        map1[i][j] = func((x_coords[i] -  X_flat.mean()) /  X_flat.std(), (y_coords[j] - Y_flat.mean()) / Y_flat.std())
+# map1 = map1.T
 
-map1 = map1.T
+# plt.imshow(map1)
+# plt.show()
 
-plt.imshow(map1)
-plt.show()
+# plt.plot(np.sum(map1,1))
+# plt.show()
 
-plt.plot(np.sum(map1,0))
-plt.show()
 
-plt.imshow(np.abs(map1 - mu_map))
-plt.show()
+# plt.imshow(np.abs(map1 - mu_map))
+# plt.show()
 
-print(np.sum(np.abs(map1 - mu_map)))
-print(np.max(np.abs(map1 - mu_map)))
+# print(np.sum(np.abs(map1 - mu_map)))
+# print(np.max(np.abs(map1 - mu_map)))
+
+
+
+
+
+
+
+
+
+# def spect(E, theta):
+
+#   secas = 1 / np.cos(theta)
+#   a = 18.0 / (E * np.cos(theta) + 145)
+#   b = (E + 2.7 * secas)**-2.7
+#   c = (E + 5.0) / (E + 5 * secas)
+#   return a * b * c * np.sin(theta) * np.cos(theta)
+
+
+# E = np.arange(0.01,10,0.01)
+
+# I2 = 0.0
+
+# I = []
+
+# for e in range(E.shape[0]):
+#   I1 = 0.0
+#   for t in range(89):
+#     theta1 = t * np.pi / 180.0
+#     theta2 = (t + 1) * np.pi / 180.0
+#     I1 = I1 + 0.5 * (spect(E[e], theta1) + spect(E[e], theta2)) * 1 * np.pi / 180.0
+#   I.append(I1)
+
+# I = np.array(I)
+
+# plt.plot(I)
+# plt.yscale("log")
+# plt.xscale("log")
+# plt.show()
