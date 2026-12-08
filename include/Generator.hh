@@ -26,8 +26,8 @@ public:
 	int cout_temp = 0;
 	int cout = 0;
 
-	int E1 = 15;
-	int E2 = 25;
+	int E1 = 3;
+	int E2 = 100000;
 
 
 	map<double, vector<double>> myMap_I;

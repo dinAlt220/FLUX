@@ -19,6 +19,9 @@ double Functions::dIdp(double theta, double E)
 	double B = 1.265;
 	double alpha = -3.915;
 	double beta = 1.165;
+	//double B = 0.92;
+	//double alpha = -4.00;
+	//double beta = 1.25;
 
 	return A * pow((E + B), alpha) * pow(E, beta) * sin(theta) * cos(theta);
 }

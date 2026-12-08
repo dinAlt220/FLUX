@@ -36,13 +36,13 @@ PrimaryParticles::PrimaryParticles(){
 
 void PrimaryParticles::GeneratePrimaries(G4Event* event){
 
-    // ac = ac + 1;
+    ac = ac + 1;
 
-    // if (ac == 100*n)
-    // {     
-    //     n++;
-    //     cout << ac << endl;
-    // }
+    if (ac == 100*n)
+    {     
+        n++;
+        cout << "protons:" << "\t" << ac << endl;
+    }
 
     double seed = clock(  );
     G4double a = -(1000000)+2*1000000*G4UniformRand();
@@ -62,6 +62,10 @@ void PrimaryParticles::GeneratePrimaries(G4Event* event){
 	double x = r * cos(phi1);
 	double y = r * sin(phi1);
 
+    // if (E > 14)
+    // {
+    //     cout << E << endl;
+    // }
 	// cout << E << endl;
 
     fParticleGun->SetParticleMomentumDirection(G4ThreeVector(vec_dir[0], vec_dir[1], vec_dir[2]) );

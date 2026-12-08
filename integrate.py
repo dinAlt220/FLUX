@@ -1,45 +1,44 @@
+# 7500 muons / [m2 * min] - 414300 protons / [m2 * min]
+
+
 import numpy as np
 import matplotlib.pyplot as plt
 
-def spect(E):
+def spect(E, theta):
 
-	A = 1.4
-	B = 1.265
-	alpha = -3.915
-	beta = 1.165
-
-	return A * (E + B)**alpha * E**beta
-
-
-def spect1(E):
-
-	A = 18000.0
-	B = 1.265
-	alpha = -3.915
-	beta = 1.165
-
-	return E**-2.7
+    A = 18000
+    B = 1.265
+    alpha = -3.915
+    beta = 1.165
+    
+    return A * (E + B)**alpha * E**beta * np.sin(theta) * np.cos(theta)
 
 
-
-E = np.arange(0.0, 1000, 1.0)
-
+E = np.arange(15, 25.0, 1)
 
 
-plt.plot(E, spect(E))
-# plt.xscale("log")
-plt.yscale("log")
-plt.show()
+# plt.plot(E, spect(E))
+# # plt.xscale("log")
+# plt.yscale("log")
+# plt.show()
 
 
-# I1 = 0.0
-# I2 = 0.0
+I2 = 0.0
 
-# for i in range(E1.shape[0] - 1):
-# 	I1 = I1 + 0.5 * (spect(theta, E1[i]) + spect(theta, E1[i+1])) * 1.0
+I = []
 
-# for i in range(E2.shape[0] - 1):
-# 	I2 = I2 + 0.5 * (spect(theta, E2[i]) + spect(theta, E2[i+1])) * 1.0
+for t in range(90):
+	print(t)
+	I1 = 0.0
+	theta = t * np.pi / 180.0
+	for i in range(E.shape[0] - 1):
+		I1 = I1 + 0.5 * (spect(E[i], theta) + spect(E[i+1], theta)) * 1
+	I.append(I1)
+
+for i in range(89):
+	I2 = I2 + 0.5 * (I[i] + I[i+1]) * 1.0 * np.pi / 180.0
+
+print(I2 * 2 * np.pi * 60)
 
 
 # print(I1)

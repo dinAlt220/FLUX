@@ -139,6 +139,7 @@ G4String p_name = step->GetTrack()->GetDynamicParticle()->GetDefinition()->GetPa
 			double ang_inc = acos(numem / denum) * 180.0 / M_PI;
 
 
+			cout << MU << endl;
 
 			file1<< kinEnergy << "\t" << ang_inc << endl;
 

@@ -64,7 +64,7 @@ int main(int argc,char** argv)
 
     UImanager->ApplyCommand("/control/verbose 2");
     UImanager->ApplyCommand("/run/verbose 2");
-    UImanager->ApplyCommand("/run/setCut 1 km");
+    UImanager->ApplyCommand("/run/setCut 1 m");
     UImanager->ApplyCommand("/process/had/rdm/thresholdForVeryLongDecayTime 1e+60 year");
 
     // UImanager->ApplyCommand("/run/setCutForAGivenParticle gamma 1.0 m");
@@ -129,7 +129,7 @@ int main(int argc,char** argv)
     double par1 = G4Threading::G4GetThreadId() + a1;
     G4Random::setTheSeed( seed1, par1);
 
-	    int number = 200000;
+	int number = 1000000000;
     UImanager->ApplyCommand("/run/beamOn " + std::to_string(number));
     
     delete ui;
