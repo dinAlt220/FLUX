@@ -120,7 +120,7 @@ G4String p_name = step->GetTrack()->GetDynamicParticle()->GetDefinition()->GetPa
 			G4ThreeVector posLoc = *rot * (stepPos - transl);
 			G4ThreeVector norm = sector->SurfaceNormal(posLoc);
 			G4ThreeVector normGlob = rotInv * norm;
-
+			normGlob = -normGlob.unit();
 
 			ofstream file1("data/muon_data_" + jobid + ".txt", ios::app);
 
@@ -131,15 +131,14 @@ G4String p_name = step->GetTrack()->GetDynamicParticle()->GetDefinition()->GetPa
 
 			double cx = momentum.x();
 			double cy = momentum.y();
-			double cz = -momentum.z();
+			double cz = momentum.z();
 
 
 			double numem = cx * normGlob.x() + cy * normGlob.y() + cz * normGlob.z();
 			double denum = sqrt(pow(cx, 2) + pow(cy, 2) + pow(cz, 2)) * sqrt(pow(normGlob.x(), 2) + pow(normGlob.y(), 2) + pow(normGlob.z(), 2));
 			double ang_inc = acos(numem / denum) * 180.0 / M_PI;
 
-
-			cout << MU << endl;
+			// cout << ang_inc << endl;
 
 			file1<< kinEnergy << "\t" << ang_inc << endl;
 

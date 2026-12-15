@@ -200,10 +200,10 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
 void DetectorConstruction::ConstructSDandField()
 {
 
-    // G4SDManager* SDman = G4SDManager::GetSDMpointer();
-    // SensitiveDetector *detector = new SensitiveDetector("detector");
-    // SDman->AddNewDetector(detector);
-    // SetSensitiveDetector("log_det", detector);
+    G4SDManager* SDman = G4SDManager::GetSDMpointer();
+    SensitiveDetector *detector = new SensitiveDetector("detector");
+    SDman->AddNewDetector(detector);
+    SetSensitiveDetector("log_det", detector);
 
 }
 

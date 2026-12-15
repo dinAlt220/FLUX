@@ -18,8 +18,12 @@ plt.show()
 
 def func(E, theta):
     x1 = theta
+    # x0 = np.log(E / 0.0001) / np.log(1.088) - 27.5
     x0 = E
-    return (np.exp((-x1 - 0.5120859)*(x1 - (-1)*0.022204127/(x0 + 0.47467017))/(np.cos(x1) + 0.8460705))*np.sin(0.043217584/(x0 + 0.46961617)))**1.4436638
+    # print(x0)
+    # return np.sin((1.6033 - x1) ** (x1 + 2.3468)) / ((((0.87161 ** (x0 - 42.974)) + (((1.5906 - x1) ** 1.6033) / (0.86002 ** (x0 - 42.188)))) * 0.042173) + 0.94431)
+    return (((((271.61 / ((11.852 ** (x1 * x1)) + x0)) / (x0 + ((x1 * 4.7123) + 30.123))) - 8.4861e-06) ** 1.8262) * (((0.17214 ** (x1 ** 11.852)) ** 7.2369e-06) * 0.17214)) * (np.sin((x1 ** 1.0025) * 1.4557) + 0.013126)
+    
 
 
 
@@ -28,7 +32,10 @@ for i in range(220):
     E0.append(E0[-1] * 1.088)
 E0 = np.array(E0)
 
-# print(E0)
+
+E_c = E0[:-1] * np.sqrt(1.088)
+
+print(E_c)
 
 E1 = []
 for i in range(E0.shape[0] - 1):
@@ -55,13 +62,13 @@ E3 = np.array(E3)
 E = E2 + 0.5 * E3
 
 # print(E0)
-# print(E)
+print(E)
 # print(E / E0)
 # time.sleep(100)
 
 
 # print(norm)
-# mu_map = mu_map / norm #!!!!!!No!!!!
+mu_map = mu_map / norm #!!!!!!YES!!!!
 
 mu_map = mu_map / np.max(mu_map)
 
@@ -86,11 +93,11 @@ plt.show()
 
 
 
-print(E)
+# print(E)
 E = E[27:165]
 mu_map = mu_map[:,27:165]
 
-print(E)
+# print(E)
 
 plt.imshow(mu_map)
 plt.show()
@@ -102,6 +109,7 @@ plt.show()
 
 
 
+# x_coords = np.arange(E.shape[0])
 x_coords = E
 y_coords = np.arange(90) * np.pi / 180.0
 
@@ -112,73 +120,77 @@ Y_flat = Y_grid.ravel()
 Z_flat = mu_map.ravel()
 
 
-X_flat_n = (X_flat - X_flat.mean()) / X_flat.std()
-Y_flat_n = (Y_flat - Y_flat.mean()) / Y_flat.std()
-X_input = np.column_stack([X_flat_n, Y_flat_n])
+# X_flat_n = (X_flat - X_flat.mean()) / X_flat.std()
+# Y_flat_n = (Y_flat - Y_flat.mean()) / Y_flat.std()
+X_input = np.column_stack([X_flat, Y_flat])
 
 
+model = PySRRegressor(
+    populations=16,
+    # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
+    population_size=50,
+    # ^ Slightly larger populations, for greater diversity.
+    ncycles_per_iteration=5000,
+    # ^ Generations between migrations.
 
-# model = PySRRegressor(
-#     populations=16,
-#     # ^ Assuming we have 4 cores, this means 2 populations per core, so one is always running.
-#     population_size=27,
-#     # ^ Slightly larger populations, for greater diversity.
-#     ncycles_per_iteration=5000,
-#     # ^ Generations between migrations.
+    niterations=10000000, 
+    binary_operators=["+", "^", "*", "-", "/"],
+    unary_operators=["log", "cos", "sin", "exp"],
+    maxsize=40,            
+    maxdepth=10,           
+    weight_optimize=0.001,
+    nested_constraints={
+    "sin": {"sin": 0},
+    "cos": {"cos": 0},
+    "exp": {"exp": 0},
+    "log": {"log": 0},
+    },
+    parsimony=8e-7,
+    constraints={"^": (-1, 4)},
+    # complexity_of_variables=2,
+    #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
+    progress=True,
+    elementwise_loss="""
+    function relative_loss(prediction, target, weight)
+        return weight * abs(prediction - target) / (abs(target) + 1e-8)
+    end
+    """
+)
 
-#     niterations=10000000, 
-#     binary_operators=["+", "^", "*", "-", "/"],
-#     unary_operators=["cos", "sin", "exp"],
-#     maxsize=30,            
-#     maxdepth=10,           
-#     weight_optimize=0.001,
-#     nested_constraints={
-#     "sin": {"sin": 0},
-#     "cos": {"cos": 0},
-#     "exp": {"exp": 0},
-#     },
-#     parsimony=8e-7,
-#     constraints={"^": (-1, 3)},
-#     # complexity_of_variables=2,
-#     #extra_sympy_mappings={"sec": lambda x: sympy.cos(x)**-1},
-#     progress=True,
-# )
+# n_theta, n_E = mu_map.shape
+# w_E = norm[27:165] / norm[27:165].mean()
+# weights0 = np.outer(np.ones(n_theta), w_E).ravel()
 
-# model.fit(X_input, Z_flat)
+
+# model.fit(X_input, Z_flat, weights=weights0)
 
 # print(model.sympy())
 
 
 
-# x_coords = np.arange(0.01,10,0.01)
+
+
+
+
+
+
+x_coords = np.arange(0.1,1000,0.1)
 
 map1 = np.zeros((x_coords.shape[0], y_coords.shape[0]))
 
 for i in range(x_coords.shape[0]):
     for j in range(y_coords.shape[0]):
-        map1[i][j] = func((x_coords[i] -  X_flat.mean()) /  X_flat.std(), (y_coords[j] - Y_flat.mean()) / Y_flat.std())
+        map1[i][j] = func(x_coords[i], y_coords[j])
 
 map1 = map1.T
 
 plt.imshow(map1)
 plt.show()
 
-plt.plot(np.sum(map1,1))
-plt.show()
+plt.plot(x_coords, np.sum(map1,0))
 
 
-plt.imshow(np.abs(map1 - mu_map))
-plt.show()
-
-print(np.sum(np.abs(map1 - mu_map)))
-print(np.max(np.abs(map1 - mu_map)))
-
-
-
-
-
-
-
+plt.plot(E, np.sum(mu_map,0))
 
 
 # def spect(E, theta):
@@ -190,7 +202,9 @@ print(np.max(np.abs(map1 - mu_map)))
 #   return a * b * c * np.sin(theta) * np.cos(theta)
 
 
-# E = np.arange(0.01,10,0.01)
+
+
+# E = np.arange(1,1000,0.01)
 
 # I2 = 0.0
 
@@ -198,7 +212,7 @@ print(np.max(np.abs(map1 - mu_map)))
 
 # for e in range(E.shape[0]):
 #   I1 = 0.0
-#   for t in range(89):
+#   for t in range(85):
 #     theta1 = t * np.pi / 180.0
 #     theta2 = (t + 1) * np.pi / 180.0
 #     I1 = I1 + 0.5 * (spect(E[e], theta1) + spect(E[e], theta2)) * 1 * np.pi / 180.0
@@ -206,7 +220,46 @@ print(np.max(np.abs(map1 - mu_map)))
 
 # I = np.array(I)
 
-# plt.plot(I)
-# plt.yscale("log")
-# plt.xscale("log")
+
+
+# plt.plot(E, I * np.max(np.sum(map1,0)) / np.max(I) )
+
+
+plt.grid(True)
+plt.xlabel("Eneregy [GeV]")
+plt.ylabel("Intensity [a.u.]")
+plt.yscale("log")
+plt.xscale("log")
+plt.show()
+
+
+
 # plt.show()
+
+
+
+
+plt.plot(np.sum(map1,1))
+
+mu_map = np.loadtxt("DATA.txt")
+plt.plot(np.sum(mu_map,1) * (np.max(np.sum(map1,1)) / np.max(np.sum(mu_map,1))))
+
+plt.grid(True)
+plt.xlabel("Zenith angle [deg]")
+plt.ylabel("Intensity [a.u.]")
+
+plt.show()
+
+
+
+
+# plt.imshow(np.abs(map1 - mu_map))
+# plt.show()
+
+# print(np.sum(np.abs(map1 - mu_map)))
+# print(np.max(np.abs(map1 - mu_map)))
+
+
+
+
+

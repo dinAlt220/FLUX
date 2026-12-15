@@ -10,7 +10,7 @@ def spect(E, theta):
 	return a * b * c * np.sin(theta) * np.cos(theta)
 
 
-E = np.arange(0, 1000.0, 1)
+E = np.arange(0, 10.0, 1)
 
 
 # plt.plot(E, spect(E))

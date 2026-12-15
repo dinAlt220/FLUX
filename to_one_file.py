@@ -32,9 +32,9 @@ def spect(E, theta):
 # 39811_63096: 400
 # 63096_100000: 200
 
-counts = np.array([200000, 200000, 200000, 200000, 100000, 100000, 50000, 50000, 18000, 18000, 12000, 8000, 6000, 4000, 2000, 1000, 700, 400])
+counts = np.array([1000000, 200000, 200000, 200000, 200000, 100000, 100000, 50000, 50000, 18000, 18000, 12000, 8000, 6000, 4000, 2000, 1000, 700, 400, 200])
 
-# mu_3_15 = np.loadtxt("mu_3_15.txt")
+mu_3_15 = np.loadtxt("DATA/mu_3_15.txt")
 mu_15_25 = np.loadtxt("DATA/mu_15_25.txt")
 mu_25_40 = np.loadtxt("DATA/mu_25_40.txt")
 mu_40_63 = np.loadtxt("DATA/mu_40_63.txt")
@@ -53,16 +53,16 @@ mu_10000_15849 = np.loadtxt("DATA/mu_10000_15849.txt")
 mu_15849_25119 = np.loadtxt("DATA/mu_15849_25119.txt")
 mu_25119_39811 = np.loadtxt("DATA/mu_25119_39811.txt")
 mu_39811_63096 = np.loadtxt("DATA/mu_39811_63096.txt")
-# mu_63096_100000 = np.loadtxt("mu_63096_100000.txt")
+mu_63096_100000 = np.loadtxt("DATA/mu_63096_100000.txt")
 
-DATA = [mu_15_25, mu_25_40, mu_40_63, mu_63_100, mu_100_158, 
+DATA = [mu_3_15, mu_15_25, mu_25_40, mu_40_63, mu_63_100, mu_100_158, 
 		mu_158_251, mu_251_398, mu_398_631, mu_631_1000, mu_1000_1585, 
 		mu_1585_2512, mu_2512_3982, mu_3982_6310, mu_6310_10000, mu_10000_15849, 
-		mu_15849_25119, mu_25119_39811, mu_39811_63096]
+		mu_15849_25119, mu_25119_39811, mu_39811_63096, mu_63096_100000]
 
 dx = 1.0
 
-# E1 = np.arange(0, 15.0 + dx, dx)
+E1 = np.arange(3, 15.0 + dx, dx)
 E2 = np.arange(15, 25.0 + dx, dx)
 E3 = np.arange(25, 40.0 + dx, dx)
 E4 = np.arange(40, 63.0 + dx, dx)
@@ -81,9 +81,9 @@ E16 = np.arange(10000, 15849.0 + dx, dx)
 E17 = np.arange(15849, 25119.0 + dx, dx)
 E18 = np.arange(25119, 39811.0 + dx, dx)
 E19 = np.arange(39811, 63096.0 + dx, dx)
-# E20 = np.arange(63096, 100000.0, dx)
+E20 = np.arange(63096, 100000.0 + dx, dx)
 
-E = [E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19]
+E = [E1, E2, E3, E4, E5, E6, E7, E8, E9, E10, E11, E12, E13, E14, E15, E16, E17, E18, E19, E20]
 
 norm = []
 
@@ -113,16 +113,15 @@ norm = np.array(norm)
 norm = norm / np.max(norm)
 print(norm)
 
-norm = norm / counts
+norm1 = counts[0] / counts
 
-norm = norm / np.max(norm)
-
-print(norm)
+print(norm1)
+print(norm * norm1)
 
 MAPS = np.zeros((DATA[0].shape[0], DATA[0].shape[1]))
 
 for i in range(norm.shape[0]):
-	MAPS = MAPS + DATA[i] * norm[i]
+	MAPS = MAPS + DATA[i] * norm[i] * norm1[i]
 
 # MAPS = DATA[0]
 
@@ -131,14 +130,82 @@ MAPS = MAPS / np.max(MAPS)
 
 
 
-plt.imshow(MAPS)
-plt.colorbar()
+
+
+
+
+E0 = [0.001]
+for i in range(220):
+    E0.append(E0[-1] * 1.088)
+E0 = np.array(E0)
+
+
+E_c = E0[:-1] * np.sqrt(1.088)
+
+print(E_c)
+
+E1 = []
+for i in range(E0.shape[0] - 1):
+    E1.append(E0[i+1] - E0[i])
+E1.append(E1[-1])
+E1 = np.array(E1)
+
+norm = E1 / E1[0]
+
+
+fig, ax = plt.subplots(figsize=(12, 4))
+
+
+S = DATA[1] / norm
+# Рисуем по индексам (extent по умолчанию: -0.5 .. N-0.5)
+im = ax.imshow(S / np.max(S), aspect='auto', origin='lower')
+cbar = fig.colorbar(im, ax=ax)
+cbar.set_label('Normolized', fontsize=14)
+cbar.ax.tick_params(labelsize=14)   
+
+# Берем каждый 40-й индекс
+step = 20
+indices = np.arange(0, DATA[1].shape[1], step)
+
+# Ставим тики по этим индексам
+ax.set_xticks(indices)
+
+# Подписываем их значениями из E0 (или E_c, если E0 длиннее на 1)
+# Внимание: если E0 длиной 221, а DATA[1] 220, берем E0[:-1] или E_c
+labels = [f"{E0[i]:.2g}" for i in indices]  
+ax.set_xticklabels(labels, rotation=45, ha='right')
+
+
+
+ax.tick_params(axis='x', 
+               labelsize=14,   # размер шрифта подписей
+               length=8,       # длина засечек
+               width=2,        # толщина засечек
+               pad=8)          # отступ подписи от оси
+
+ax.tick_params(axis='y', 
+               labelsize=14, 
+               length=8, 
+               width=2)
+
+
+ax.set_xlabel('E [GeV]', fontsize=14)
+ax.set_ylabel('θ, deg', fontsize=14)
+plt.tight_layout()
 plt.show()
 
-b = np.sum(MAPS, 1)
-
-plt.plot(b)
+plt.plot(np.sum(DATA[1], 0))
 plt.show()
+
+
+
+
+
+
+
+
+
+
 
 
 def spect(E, theta):
@@ -175,8 +242,10 @@ plt.plot(a * np.max(b[20:40] / a[20:40]))
 plt.plot(b)
 plt.show()
 
-with open("DATA.txt", "w") as file:
-	for i in range(MAPS.shape[0]):
-		for j in range(MAPS.shape[1]):
-			file.write("{}\t".format(MAPS[i][j]))
-		file.write("\n")
+
+
+# with open("DATA.txt", "w") as file:
+# 	for i in range(MAPS.shape[0]):
+# 		for j in range(MAPS.shape[1]):
+# 			file.write("{}\t".format(MAPS[i][j]))
+# 		file.write("\n")
